@@ -8,6 +8,19 @@ struct vuelo{
 	int Distancia;
 };
 
+void cargarVuelo(struct vuelo *v){
+
+    printf("\nIngrese nombre del vuelo: ");
+    scanf("%29s", v->NombredeVuelo);
+
+    printf("\nFrecuencia de Radio: ");
+    scanf("%d", &v->FrecuenciadeRadio);
+
+    printf("\nDistancia en km: ");
+    scanf("%d", &v->Distancia);
+}
+
+
 
 void mostrar(struct vuelo *v, int cont){
 
@@ -77,26 +90,16 @@ case 1:
 	cont=cont+n;
 	v=(struct vuelo*) malloc(n*sizeof(struct vuelo));
 	for(int i=0;i<n;i++){
-		printf("\nIngrese nombre del vuelo: ");
-		scanf("%s",(*(v+i)).NombredeVuelo);
-		printf("\nFrecuencia de Radio: ");
-		scanf("%d",&((*(v+i)).FrecuenciadeRadio));
-		printf("\nDistancia en km: ");
-		scanf("%d",&((*(v+i)).Distancia));
-	}
+    cargarVuelo(v+i);
+}
 	
 	}else{
 		printf("\n Cantidad de vuelos a ingresar: ");
 		scanf("%d",&n);
 		v=(struct vuelo*) realloc(v,(cont+n)*sizeof(struct vuelo));
-		for(int i=0;i<n;i++){
-			printf("\nIngrese nombre del vuelo: ");
-			scanf("%s",(*(v+(cont+i))).NombredeVuelo);
-			printf("\nFrecuencia de Radio: ");
-			scanf("%d",&((*(v+(cont+i))).FrecuenciadeRadio));
-			printf("\nDistancia en km: ");
-			scanf("%d",&((*(v+(cont+i))).Distancia));
-		}
+for(int i=0;i<n;i++){
+    cargarVuelo(v+cont+i);
+}
 		cont=cont+n;
 	}
 	break;
