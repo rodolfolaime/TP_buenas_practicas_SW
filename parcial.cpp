@@ -1,7 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include <limits.h>
+#include <stdint.h>
 struct vuelo{
 	char NombredeVuelo[30];
 	int FrecuenciadeRadio;
@@ -89,7 +90,7 @@ void buscarNombre(struct vuelo *v, int cont){
 
 int main(int argc, char *argv[]){
 	
-struct vuelo *v;
+struct vuelo *v = NULL;
 int cont=0;
 
 int opcion=1;
@@ -109,26 +110,54 @@ do{
 	
  switch(opcion){
 
-case 1:
-    if(cont==0){
-	printf("\n Cantidad de vuelos a ingresar: ");
-	scanf("%d",&n);
-	cont=cont+n;
-	v=(struct vuelo*) malloc(n*sizeof(struct vuelo));
-	for(int i=0;i<n;i++){
-    cargarVuelo(v+i);
+case 1: {
+
+    printf("\nCantidad de vuelos a ingresar: ");
+
+    if(scanf("%d", &n) != 1){
+        printf("\nCantidad incorrecta.\n");
+
+        int c;
+        while((c = getchar()) != '\n' && c != EOF){
+        }
+
+        break;
+    }
+
+    if(n <= 0){
+        printf("\nLa cantidad debe ser mayor a cero.\n");
+        break;
+    }
+
+    if(n > INT_MAX - cont ||
+       (size_t)(cont+n) > SIZE_MAX / sizeof(struct vuelo)){
+        printf("\nCantidad de vuelos demasiado grande.\n");
+        break;
+    }
+
+    struct vuelo *aux;
+
+    if(v == NULL){
+        aux = (struct vuelo*) malloc(n * sizeof(struct vuelo));
+    }else{
+        aux = (struct vuelo*) realloc(v, (cont+n) * sizeof(struct vuelo));
+    }
+
+    if(aux == NULL){
+        printf("\nError al asignar memoria.\n");
+        break;
+    }
+
+    v = aux;
+
+    for(int i = 0; i < n; i++){
+        cargarVuelo(v+cont+i);
+    }
+
+    cont = cont+n;
+
+    break;
 }
-	
-	}else{
-		printf("\n Cantidad de vuelos a ingresar: ");
-		scanf("%d",&n);
-		v=(struct vuelo*) realloc(v,(cont+n)*sizeof(struct vuelo));
-for(int i=0;i<n;i++){
-    cargarVuelo(v+cont+i);
-}
-		cont=cont+n;
-	}
-	break;
 case 2:
 	if(cont==0){
 		
@@ -152,7 +181,11 @@ case 4:
 }while(opcion);
 
 
+free(v);
+v = NULL;
 
-	return 0;
+printf("\nPrograma finalizado.\n");
+
+return 0;
 }
 
