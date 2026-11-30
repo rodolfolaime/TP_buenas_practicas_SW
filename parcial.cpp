@@ -115,7 +115,18 @@ int cargarVuelo(struct vuelo *v){
            leerEntero("Distancia en km: ", 0, INT_MAX, &v->Distancia);
 }
 
-void mostrar(struct vuelo *v, int cont){
+
+void mostrarDatosVuelo(const struct vuelo *v){
+
+    printf("\nNombre: %s\n", v->NombredeVuelo);
+    printf("Frecuencia: %d\n", v->FrecuenciadeRadio);
+    printf("Distancia: %d km\n", v->Distancia);
+    printf("-----------------------------\n");
+}
+
+
+
+void buscarFrecuencia(struct vuelo *v, int cont){
 
     double frecuencia, porcentaje;
     double minimo, maximo;
@@ -145,11 +156,7 @@ void mostrar(struct vuelo *v, int cont){
 
         if((*(v+i)).FrecuenciadeRadio >= minimo &&
            (*(v+i)).FrecuenciadeRadio <= maximo){
-
-            printf("\nNombre: %s\n", (*(v+i)).NombredeVuelo);
-            printf("Frecuencia: %d\n", (*(v+i)).FrecuenciadeRadio);
-            printf("Distancia: %d km\n", (*(v+i)).Distancia);
-            printf("-----------------------------\n");
+            mostrarDatosVuelo(v+i);
 
             encontrados++;
         }
@@ -175,11 +182,7 @@ void buscarNombre(struct vuelo *v, int cont){
 
         if(strstr((v+i)->NombredeVuelo, nombre) != NULL){
 
-            printf("\nNombre: %s\n", (v+i)->NombredeVuelo);
-            printf("Frecuencia: %d\n", (v+i)->FrecuenciadeRadio);
-            printf("Distancia: %d km\n", (v+i)->Distancia);
-            printf("-----------------------------\n");
-
+           mostrarDatosVuelo(v+i);
             encontrados++;
         }
     }
@@ -257,7 +260,7 @@ int main(){
                 if(cont == 0){
                     printf("\nNo hay vuelos cargados en el sistema\n");
                 }else{
-                    mostrar(v, cont);
+                    buscarFrecuencia(v, cont);
                 }
 
                 break;
@@ -272,7 +275,7 @@ int main(){
 
                 break;
 
-            case 4:
+            case 0:
                 break;
         }
 
