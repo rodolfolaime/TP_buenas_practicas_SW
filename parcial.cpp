@@ -9,21 +9,40 @@ struct vuelo{
 };
 
 
-void mostrar(struct vuelo *v, int rango, int cont){
-	
-	
-	printf("\n Ingrese el rango de distancia : ");
-	scanf("%d",&rango);
-	printf("\n----------VUELOS ENCONTRADOS EN EL RANGO-----------\n");
-	for(int i=0;i<cont;i++){
-		if((*(v+i)).Distancia<=rango){
-			printf("\nNombre: %s\n",(*(v+i)).NombredeVuelo);
-			printf("\nFrecuencia: %d\n",(*(v+i)).FrecuenciadeRadio);
-			printf("\nDistancia: %d\n",(*(v+i)).Distancia);
-		}
-		printf("\n--------------------------------------------\n");
-		
-	}
+void mostrar(struct vuelo *v, int cont){
+
+    double frecuencia, porcentaje;
+    double minimo, maximo;
+    int encontrados = 0;
+
+    printf("\nIngrese la frecuencia de radio: ");
+    scanf("%lf", &frecuencia);
+
+    printf("\nIngrese el porcentaje de tolerancia: ");
+    scanf("%lf", &porcentaje);
+
+    minimo = frecuencia - (frecuencia * porcentaje / 100);
+    maximo = frecuencia + (frecuencia * porcentaje / 100);
+
+    printf("\n----- VUELOS ENCONTRADOS -----\n");
+
+    for(int i = 0; i < cont; i++){
+
+        if((*(v+i)).FrecuenciadeRadio >= minimo &&
+           (*(v+i)).FrecuenciadeRadio <= maximo){
+
+            printf("\nNombre: %s\n", (*(v+i)).NombredeVuelo);
+            printf("Frecuencia: %d\n", (*(v+i)).FrecuenciadeRadio);
+            printf("Distancia: %d km\n", (*(v+i)).Distancia);
+            printf("-----------------------------\n");
+
+            encontrados++;
+        }
+    }
+
+    if(encontrados == 0){
+        printf("\nNo se encontraron vuelos en ese rango.\n");
+    }
 }
 
 
@@ -36,13 +55,13 @@ int cont=0;
 
 int opcion=1;
 int n=0;
-int rango=0;
+
 
 
 do{
 	printf("\n----------MENU------------\n");
 	printf("\n1. Ingresar vuelo\n");
-	printf("\n2. Ver vuelos por distancia (km)\n");
+	printf("\n2. Buscar vuelos por frecuencia de radio\n");
 	printf("\n3. Modificar datos de vuelos\n");
 	printf("\n0. Salir\n");
 	printf("\nOpcion: ");
@@ -86,7 +105,7 @@ case 2:
 		
 printf("\nNo hay vuelos cargados en el sistema\n");
 	}else{
-	mostrar(v,rango,cont);
+	mostrar(v,cont);
 	}
 	break;
 case 3:
