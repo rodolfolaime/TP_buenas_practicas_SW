@@ -1,27 +1,119 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
 #include <stdint.h>
+#include <errno.h>
+#include <ctype.h>
+#include <math.h>
+
 struct vuelo{
-	char NombredeVuelo[30];
-	int FrecuenciadeRadio;
-	int Distancia;
+    char NombredeVuelo[30];
+    int FrecuenciadeRadio;
+    int Distancia;
 };
 
-void cargarVuelo(struct vuelo *v){
+int leerLinea(const char *mensaje, char *texto, int capacidad){
+    while(1){
+        printf("%s", mensaje);
 
-    printf("\nIngrese nombre del vuelo: ");
-    scanf("%29s", v->NombredeVuelo);
+        if(fgets(texto, capacidad, stdin) == NULL){
+            return 0;
+        }
 
-    printf("\nFrecuencia de Radio: ");
-    scanf("%d", &v->FrecuenciadeRadio);
+        char *salto = strchr(texto, '\n');
 
-    printf("\nDistancia en km: ");
-    scanf("%d", &v->Distancia);
+        if(salto != NULL){
+            *salto = '\0';
+            return 1;
+        }
+
+        int c = getchar();
+
+        if(c == '\n' || c == EOF){
+            return 1;
+        }
+
+        while((c = getchar()) != '\n' && c != EOF){}
+
+        printf("Entrada demasiado larga. Intente nuevamente.\n");
+    }
 }
 
+int finValido(const char *fin){
+    while(isspace((unsigned char)*fin)){
+        fin++;
+    }
 
+    return *fin == '\0';
+}
+
+int leerEntero(const char *mensaje, int minimo, int maximo, int *valor){
+    char texto[128];
+
+    while(leerLinea(mensaje, texto, sizeof(texto))){
+        char *fin;
+        errno = 0;
+        long numero = strtol(texto, &fin, 10);
+
+        if(fin != texto && errno == 0 && finValido(fin) &&
+           numero >= minimo && numero <= maximo){
+
+            *valor = (int)numero;
+            return 1;
+        }
+
+        printf("Ingrese un numero entero entre %d y %d.\n", minimo, maximo);
+    }
+
+    return 0;
+}
+
+int leerReal(const char *mensaje, double minimo, double maximo, double *valor){
+    char texto[128];
+
+    while(leerLinea(mensaje, texto, sizeof(texto))){
+        char *fin;
+        errno = 0;
+        double numero = strtod(texto, &fin);
+
+        if(fin != texto && errno == 0 && finValido(fin) &&
+           isfinite(numero) && numero >= minimo && numero <= maximo){
+
+            *valor = numero;
+            return 1;
+        }
+
+        printf("Numero fuera de rango o incorrecto.\n");
+    }
+
+    return 0;
+}
+
+int leerNombre(const char *mensaje, char *nombre){
+    char texto[128];
+
+    while(leerLinea(mensaje, texto, sizeof(texto))){
+        if(strlen(texto) <= 29 &&
+           texto[strspn(texto, " \t\r\v\f")] != '\0'){
+
+            strcpy(nombre, texto);
+            return 1;
+        }
+
+        printf("Ingrese un nombre de 1 a 29 caracteres, no vacio.\n");
+    }
+
+    return 0;
+}
+
+int cargarVuelo(struct vuelo *v){
+
+    return leerNombre("\nIngrese nombre del vuelo: ", v->NombredeVuelo) &&
+           leerEntero("Frecuencia de Radio: ", 1, INT_MAX, &v->FrecuenciadeRadio) &&
+           leerEntero("Distancia en km: ", 0, INT_MAX, &v->Distancia);
+}
 
 void mostrar(struct vuelo *v, int cont){
 
@@ -29,11 +121,20 @@ void mostrar(struct vuelo *v, int cont){
     double minimo, maximo;
     int encontrados = 0;
 
-    printf("\nIngrese la frecuencia de radio: ");
-    scanf("%lf", &frecuencia);
+    do{
+        if(!leerReal("\nIngrese la frecuencia de radio: ", 0, INT_MAX, &frecuencia)){
+            return;
+        }
 
-    printf("\nIngrese el porcentaje de tolerancia: ");
-    scanf("%lf", &porcentaje);
+        if(frecuencia == 0){
+            printf("La frecuencia debe ser mayor a cero.\n");
+        }
+
+    }while(frecuencia == 0);
+
+    if(!leerReal("Ingrese el porcentaje de tolerancia: ", 0, 100, &porcentaje)){
+        return;
+    }
 
     minimo = frecuencia - (frecuencia * porcentaje / 100);
     maximo = frecuencia + (frecuencia * porcentaje / 100);
@@ -64,8 +165,9 @@ void buscarNombre(struct vuelo *v, int cont){
     char nombre[30];
     int encontrados = 0;
 
-    printf("\nIngrese el nombre o parte del nombre del vuelo: ");
-    scanf("%29s", nombre);
+    if(!leerNombre("\nIngrese el nombre o parte del nombre del vuelo: ", nombre)){
+        return;
+    }
 
     printf("\n----- VUELOS ENCONTRADOS -----\n");
 
@@ -87,105 +189,99 @@ void buscarNombre(struct vuelo *v, int cont){
     }
 }
 
+int main(){
 
-int main(int argc, char *argv[]){
-	
-struct vuelo *v = NULL;
-int cont=0;
+    struct vuelo *v = NULL;
+    int cont = 0;
+    int opcion = 1;
+    int n = 0;
 
-int opcion=1;
-int n=0;
+    do{
 
+        printf("\n---------- MENU ------------\n");
+        printf("1. Ingresar vuelo\n");
+        printf("2. Buscar vuelos por frecuencia de radio\n");
+        printf("3. Buscar vuelos por nombre\n");
+        printf("0. Salir\n");
 
-
-do{
-	printf("\n----------MENU------------\n");
-	printf("\n1. Ingresar vuelo\n");
-	printf("\n2. Buscar vuelos por frecuencia de radio\n");
-	printf("\n3. Buscar vuelos por nombre\n");
-	printf("\n0. Salir\n");
-	printf("\nOpcion: ");
-	scanf("%d",&opcion);
-	
-	
- switch(opcion){
-
-case 1: {
-
-    printf("\nCantidad de vuelos a ingresar: ");
-
-    if(scanf("%d", &n) != 1){
-        printf("\nCantidad incorrecta.\n");
-
-        int c;
-        while((c = getchar()) != '\n' && c != EOF){
+        if(!leerEntero("Opcion: ", 0, 3, &opcion)){
+            break;
         }
 
-        break;
-    }
+        switch(opcion){
 
-    if(n <= 0){
-        printf("\nLa cantidad debe ser mayor a cero.\n");
-        break;
-    }
+            case 1: {
 
-    if(n > INT_MAX - cont ||
-       (size_t)(cont+n) > SIZE_MAX / sizeof(struct vuelo)){
-        printf("\nCantidad de vuelos demasiado grande.\n");
-        break;
-    }
+                if(!leerEntero("\nCantidad de vuelos a ingresar: ", 1, INT_MAX, &n)){
+                    opcion = 0;
+                    break;
+                }
 
-    struct vuelo *aux;
+                if(n > INT_MAX - cont ||
+                   (size_t)(cont+n) > SIZE_MAX / sizeof(struct vuelo)){
 
-    if(v == NULL){
-        aux = (struct vuelo*) malloc(n * sizeof(struct vuelo));
-    }else{
-        aux = (struct vuelo*) realloc(v, (cont+n) * sizeof(struct vuelo));
-    }
+                    printf("\nCantidad de vuelos demasiado grande.\n");
+                    break;
+                }
 
-    if(aux == NULL){
-        printf("\nError al asignar memoria.\n");
-        break;
-    }
+                struct vuelo *aux;
 
-    v = aux;
+                if(v == NULL){
+                    aux = (struct vuelo*) malloc(n * sizeof(struct vuelo));
+                }else{
+                    aux = (struct vuelo*) realloc(v, (cont+n) * sizeof(struct vuelo));
+                }
 
-    for(int i = 0; i < n; i++){
-        cargarVuelo(v+cont+i);
-    }
+                if(aux == NULL){
+                    printf("\nError al asignar memoria.\n");
+                    break;
+                }
 
-    cont = cont+n;
+                v = aux;
 
-    break;
+                for(int i = 0; i < n; i++){
+
+                    if(!cargarVuelo(v+cont)){
+                        opcion = 0;
+                        break;
+                    }
+
+                    cont++;
+                }
+
+                break;
+            }
+
+            case 2:
+
+                if(cont == 0){
+                    printf("\nNo hay vuelos cargados en el sistema\n");
+                }else{
+                    mostrar(v, cont);
+                }
+
+                break;
+
+            case 3:
+
+                if(cont == 0){
+                    printf("\nNo hay vuelos cargados en el sistema\n");
+                }else{
+                    buscarNombre(v, cont);
+                }
+
+                break;
+
+            case 4:
+                break;
+        }
+
+    }while(opcion);
+
+    free(v);
+    v = NULL;
+
+    printf("\nPrograma finalizado.\n");
+
+    return 0;
 }
-case 2:
-	if(cont==0){
-		
-printf("\nNo hay vuelos cargados en el sistema\n");
-	}else{
-	mostrar(v,cont);
-	}
-	break;
-case 3:
-
-    if(cont == 0){
-        printf("\nNo hay vuelos cargados en el sistema\n");
-    }else{
-        buscarNombre(v, cont);
-    }
-
-    break;
-case 4:
-	break;
-}
-}while(opcion);
-
-
-free(v);
-v = NULL;
-
-printf("\nPrograma finalizado.\n");
-
-return 0;
-}
-
