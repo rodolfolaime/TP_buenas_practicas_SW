@@ -58,7 +58,33 @@ void mostrar(struct vuelo *v, int cont){
     }
 }
 
+void buscarNombre(struct vuelo *v, int cont){
 
+    char nombre[30];
+    int encontrados = 0;
+
+    printf("\nIngrese el nombre o parte del nombre del vuelo: ");
+    scanf("%29s", nombre);
+
+    printf("\n----- VUELOS ENCONTRADOS -----\n");
+
+    for(int i = 0; i < cont; i++){
+
+        if(strstr((v+i)->NombredeVuelo, nombre) != NULL){
+
+            printf("\nNombre: %s\n", (v+i)->NombredeVuelo);
+            printf("Frecuencia: %d\n", (v+i)->FrecuenciadeRadio);
+            printf("Distancia: %d km\n", (v+i)->Distancia);
+            printf("-----------------------------\n");
+
+            encontrados++;
+        }
+    }
+
+    if(encontrados == 0){
+        printf("\nNo se encontraron vuelos.\n");
+    }
+}
 
 
 int main(int argc, char *argv[]){
@@ -75,7 +101,7 @@ do{
 	printf("\n----------MENU------------\n");
 	printf("\n1. Ingresar vuelo\n");
 	printf("\n2. Buscar vuelos por frecuencia de radio\n");
-	printf("\n3. Modificar datos de vuelos\n");
+	printf("\n3. Buscar vuelos por nombre\n");
 	printf("\n0. Salir\n");
 	printf("\nOpcion: ");
 	scanf("%d",&opcion);
@@ -112,8 +138,14 @@ printf("\nNo hay vuelos cargados en el sistema\n");
 	}
 	break;
 case 3:
-	
-	break;
+
+    if(cont == 0){
+        printf("\nNo hay vuelos cargados en el sistema\n");
+    }else{
+        buscarNombre(v, cont);
+    }
+
+    break;
 case 4:
 	break;
 }
